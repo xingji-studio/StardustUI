@@ -639,6 +639,7 @@ void populate_setup_inputs()
 }
 
 static int duckchat_main_impl(int argc, char** argv, char**) {
+    example_i18n_init();
     const char* theme_to_load = "md3-light";
     if (argc > 1 && argv != nullptr && argv[1] != nullptr && argv[1][0] != '\0') {
         theme_to_load = argv[1];
@@ -837,7 +838,6 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
 #if defined(STARDUSTUI_WINDOWS) || defined(STARDUSTUI_LINUX)
 int main(int argc, char *argv[], char *envp[])
 {
-    example_i18n_init();
     return duckchat_main_impl(argc, argv, envp);
 }
 #else

@@ -32,6 +32,7 @@ void on_scroll_changed(ScrollBar&, int) {
 }
 
 static int helloworld_main_impl(int, char**, char**) {
+    example_i18n_init();
     append_debug_log("helloworld: main enter\n");
     Window window(example_tr("stardust_helloworld.title", "Hello, World!"), 560, 360);
     append_debug_log("helloworld: window constructed\n");
@@ -138,7 +139,6 @@ static int helloworld_main_impl(int, char**, char**) {
 #if defined(STARDUSTUI_WINDOWS) || defined(STARDUSTUI_LINUX)
 int main(int argc, char *argv[], char *envp[])
 {
-    example_i18n_init();
     return helloworld_main_impl(argc, argv, envp);
 }
 #else
