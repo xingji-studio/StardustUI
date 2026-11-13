@@ -1,3 +1,4 @@
+#include "../i18n.hpp"
 #include "../../includes/window.hpp"
 #include "../../includes/components/button.hpp"
 #include "../../includes/components/lable.hpp"
@@ -11,7 +12,7 @@ ScrollBar* g_demo_scrollbar = nullptr;
 
 void on_button_click() {
     if (g_status_label != nullptr) {
-        g_status_label->set_text("Button clicked!");
+        g_status_label->set_text(example_tr("stardust_helloworld.clicked", "Button clicked!"));
     }
 }
 
@@ -20,7 +21,7 @@ void on_scroll_changed(ScrollBar&, int) {
         return;
     }
 
-    stardustui::string text("Scrollbar value: ");
+    stardustui::string text(example_tr("stardust_helloworld.scroll_value", "Scrollbar value: "));
     const int value = g_demo_scrollbar->get_value();
     if (value >= 10) {
         text.push_char(static_cast<char>('0' + (value / 10) % 10));
@@ -32,7 +33,7 @@ void on_scroll_changed(ScrollBar&, int) {
 
 static int helloworld_main_impl(int, char**, char**) {
     append_debug_log("helloworld: main enter\n");
-    Window window("Hello, World!", 560, 360);
+    Window window(example_tr("stardust_helloworld.title", "Hello, World!"), 560, 360);
     append_debug_log("helloworld: window constructed\n");
 
     Sytel base_style;
@@ -46,11 +47,11 @@ static int helloworld_main_impl(int, char**, char**) {
     rules.set_base_sytel(base_style);
     rules.set_on_hover_sytel(hover_style);
 
-    Lable hello_label("Hello, World!", 24, 0x000000FF);
+    Lable hello_label(example_tr("stardust_helloworld.title", "Hello, World!"), 24, 0x000000FF);
     hello_label.set_style_rules(rules);
     hello_label.set_pos(32, 28);
 
-    Lable status_label("Click the button or drag the scrollbar", 16, 0x444444FF);
+    Lable status_label(example_tr("stardust_helloworld.instructions", "Click the button or drag the scrollbar"), 16, 0x444444FF);
     status_label.set_pos(32, 322);
     g_status_label = &status_label;
 
@@ -74,7 +75,7 @@ static int helloworld_main_impl(int, char**, char**) {
     button_rules.set_on_hover_sytel(button_hover);
     button_rules.set_on_click_sytel(button_click);
 
-    Button button("Click Me", 160, 48, button_rules);
+    Button button(example_tr("stardust_helloworld.click", "Click Me"), 160, 48, button_rules);
     button.set_pos(32, 72);
     button.callback(on_button_click);
 
@@ -99,7 +100,7 @@ static int helloworld_main_impl(int, char**, char**) {
 
     TextBox textbox(320, 180, true, textbox_rules);
     textbox.set_pos(208, 72);
-    textbox.set_text("This textbox now supports multiline input. Type here, press Enter for a new line, and keep typing until the internal scrollbar appears.");
+    textbox.set_text(example_tr("stardust_helloworld.textbox", "This textbox now supports multiline input. Type here, press Enter for a new line, and keep typing until the internal scrollbar appears."));
 
     Sytel scrollbar_base;
     scrollbar_base.set_background_color(0xF2F2F2FF);
@@ -137,6 +138,7 @@ static int helloworld_main_impl(int, char**, char**) {
 #if defined(STARDUSTUI_WINDOWS) || defined(STARDUSTUI_LINUX)
 int main(int argc, char *argv[], char *envp[])
 {
+    example_i18n_init();
     return helloworld_main_impl(argc, argv, envp);
 }
 #else

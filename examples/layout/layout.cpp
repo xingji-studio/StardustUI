@@ -1,3 +1,4 @@
+#include "../i18n.hpp"
 #include "../../includes/window.hpp"
 #include "../../includes/components/canvas.hpp"
 #include "../../includes/components/flex.hpp"
@@ -45,7 +46,7 @@ void draw_bottom_right(Canvas& canvas) {
 }
 
 static int layout_main_impl(int, char**, char**) {
-    Window window("StardustUI Layout Demo", 900, 600);
+    Window window(example_tr("stardust_layout.title", "StardustUI Layout Demo"), 900, 600);
 
     FlexLayout root(860, 560);
     root.set_pos(20, 20);
@@ -100,6 +101,7 @@ static int layout_main_impl(int, char**, char**) {
 #if defined(STARDUSTUI_WINDOWS) || defined(STARDUSTUI_LINUX)
 int main(int argc, char *argv[], char *envp[])
 {
+    example_i18n_init();
     return layout_main_impl(argc, argv, envp);
 }
 #else

@@ -1,3 +1,4 @@
+#include "../i18n.hpp"
 #include "../../includes/window.hpp"
 #include "../../includes/components/button.hpp"
 #include "../../includes/components/flex.hpp"
@@ -380,7 +381,7 @@ void update_connection_status()
     }
 
     if (g_chat_connected) {
-        stardustui::string status("Connected to ");
+        stardustui::string status(example_tr("stardust_duckchat.connected", "Connected to "));
         status.append(g_config.host.c_str());
         status.append(":");
         char port_buffer[16];
@@ -388,20 +389,20 @@ void update_connection_status()
         status.append(port_buffer);
         set_label_text(g_status_label, status);
 
-        stardustui::string meta("Logged in as ");
+        stardustui::string meta(example_tr("stardust_duckchat.logged_in", "Logged in as "));
         meta.append(g_config.username.c_str());
         set_label_text(g_room_meta_label, meta);
         return;
     }
 
     if (g_connect_in_progress) {
-        set_label_text(g_status_label, "Connecting...");
-        set_label_text(g_room_meta_label, "Attempting to reach server");
+        set_label_text(g_status_label, example_tr("stardust_duckchat.connecting", "Connecting..."));
+        set_label_text(g_room_meta_label, example_tr("stardust_duckchat.attempting", "Attempting to reach server"));
         return;
     }
 
-    set_label_text(g_status_label, "Disconnected");
-    set_label_text(g_room_meta_label, "Press reconnect after editing settings");
+    set_label_text(g_status_label, example_tr("stardust_duckchat.disconnected", "Disconnected"));
+    set_label_text(g_room_meta_label, example_tr("stardust_duckchat.reconnect_hint", "Press reconnect after editing settings"));
 }
 
 void show_screen(FlexLayout* active_screen)
@@ -430,7 +431,7 @@ bool connect_chat()
         g_connect_in_progress = false;
         g_chat_connected = false;
         update_connection_status();
-        append_history_line("[System] Connection failed.");
+        append_history_line(example_tr("stardust_duckchat.connection_failed", "[System] Connection failed."));
         return false;
     }
 
@@ -438,7 +439,7 @@ bool connect_chat()
     g_chat_connected = true;
     update_connection_status();
 
-    stardustui::string connected_line("[System] Connected to ");
+    stardustui::string connected_line(example_tr("stardust_duckchat.system_connected", "[System] Connected to "));
     connected_line.append(g_config.host.c_str());
     connected_line.append(":");
     char port_buffer[16];
@@ -457,7 +458,7 @@ void poll_chat_socket()
     unsigned char buffer[1024];
     int received = 0;
     if (!g_chat_socket.receive(buffer, static_cast<int>(sizeof(buffer) - 1), received)) {
-        append_history_line("[System] Socket error.");
+        append_history_line(example_tr("stardust_duckchat.socket_error", "[System] Socket error."));
         disconnect_chat();
         return;
     }
@@ -478,12 +479,12 @@ void on_send_click()
 
     const stardustui::string message = g_message_input->get_text();
     if (message.length() <= 0) {
-        set_label_text(g_status_label, "Type a message first");
+        set_label_text(g_status_label, example_tr("stardust_duckchat.empty_message", "Type a message first"));
         return;
     }
 
     if (!g_chat_connected) {
-        set_label_text(g_status_label, "Not connected");
+        set_label_text(g_status_label, example_tr("stardust_duckchat.not_connected", "Not connected"));
         return;
     }
 
@@ -493,14 +494,14 @@ void on_send_click()
     payload.append(message.c_str());
 
     if (!g_chat_socket.send_text(payload)) {
-        append_history_line("[System] Send failed.");
+        append_history_line(example_tr("stardust_duckchat.send_failed", "[System] Send failed."));
         disconnect_chat();
         return;
     }
 
     append_history_line(payload);
     set_textbox_text(g_message_input, "");
-    set_label_text(g_status_label, "Message sent");
+    set_label_text(g_status_label, example_tr("stardust_duckchat.sent", "Message sent"));
 }
 
 void on_reconnect_click()
@@ -518,15 +519,15 @@ bool apply_setup_inputs()
     next_config.host = g_host_input->get_text();
     next_config.username = g_username_input->get_text();
     if (next_config.host.length() <= 0) {
-        set_label_text(g_setup_hint_label, "Server IP/domain is required");
+        set_label_text(g_setup_hint_label, example_tr("stardust_duckchat.host_required", "Server IP/domain is required"));
         return false;
     }
     if (next_config.username.length() <= 0) {
-        set_label_text(g_setup_hint_label, "Username is required");
+        set_label_text(g_setup_hint_label, example_tr("stardust_duckchat.username_required", "Username is required"));
         return false;
     }
     if (!parse_port_text(g_port_input->get_text(), next_config.port)) {
-        set_label_text(g_setup_hint_label, "Port must be 1-65535");
+        set_label_text(g_setup_hint_label, example_tr("stardust_duckchat.port_invalid", "Port must be 1-65535"));
         return false;
     }
 
@@ -543,7 +544,7 @@ void on_connect_click()
     }
 
     g_history_text.assign("");
-    append_history_line("[System] Chat demo ready.");
+    append_history_line(example_tr("stardust_duckchat.ready", "[System] Chat demo ready."));
     show_screen(g_chat_screen);
     connect_chat();
 }
@@ -671,8 +672,8 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     setup_screen.set_style_rules(make_panel_rules(colors.background, colors.background, 0));
     g_setup_screen = &setup_screen;
 
-    Lable setup_title("Connect To Chat Server", 32, colors.on_surface);
-    Lable setup_desc("First launch asks for server address and username. It will be stored as JSON.", 14, colors.on_surface_variant);
+    Lable setup_title(example_tr("stardust_duckchat.connect_title", "Connect To Chat Server"), 32, colors.on_surface);
+    Lable setup_desc(example_tr("stardust_duckchat.setup_description", "First launch asks for server address and username. It will be stored as JSON."), 14, colors.on_surface_variant);
 
     FlexLayout setup_card(0, 0);
     setup_card.set_direction(FlexLayout::Column);
@@ -680,22 +681,22 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     setup_card.set_padding(20);
     setup_card.set_style_rules(make_panel_rules(colors.surface, colors.outline_variant));
 
-    Lable host_label("Server IP / Domain", 14, colors.on_surface_variant);
+    Lable host_label(example_tr("stardust_duckchat.host", "Server IP / Domain"), 14, colors.on_surface_variant);
     TextBox host_input(0, 58, true, make_textbox_rules(colors));
     g_host_input = &host_input;
 
-    Lable port_label("Port", 14, colors.on_surface_variant);
+    Lable port_label(example_tr("stardust_duckchat.port", "Port"), 14, colors.on_surface_variant);
     TextBox port_input(0, 58, true, make_textbox_rules(colors));
     g_port_input = &port_input;
 
-    Lable username_label("Username", 14, colors.on_surface_variant);
+    Lable username_label(example_tr("stardust_duckchat.username", "Username"), 14, colors.on_surface_variant);
     TextBox username_input(0, 58, true, make_textbox_rules(colors));
     g_username_input = &username_input;
 
-    Lable setup_hint("Enter chat server information", 13, colors.on_surface_variant);
+    Lable setup_hint(example_tr("stardust_duckchat.setup_hint", "Enter chat server information"), 13, colors.on_surface_variant);
     g_setup_hint_label = &setup_hint;
 
-    Button connect_button("Save And Connect", 220, 58,
+    Button connect_button(example_tr("stardust_duckchat.save_connect", "Save And Connect"), 220, 58,
                           make_button_rules(colors,
                                             colors.primary,
                                             colors.on_primary,
@@ -730,9 +731,9 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     sidebar.set_padding(18);
     sidebar.set_style_rules(make_panel_rules(colors.surface_variant, colors.outline_variant));
 
-    Lable sidebar_title("Connection", 24, colors.on_surface);
-    Lable sidebar_hint("Stored in JSON config", 14, colors.on_surface_variant);
-    Button reconnect_button("Reconnect", 0, 48,
+    Lable sidebar_title(example_tr("stardust_duckchat.connection", "Connection"), 24, colors.on_surface);
+    Lable sidebar_hint(example_tr("stardust_duckchat.config_hint", "Stored in JSON config"), 14, colors.on_surface_variant);
+    Button reconnect_button(example_tr("stardust_duckchat.reconnect", "Reconnect"), 0, 48,
                             make_button_rules(colors,
                                               colors.secondary_container,
                                               colors.on_secondary_container,
@@ -758,7 +759,7 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     header_content.set_justify_content(FlexLayout::JustifySpaceBetween);
     header_content.set_style_rules(make_panel_rules(colors.surface, colors.outline_variant));
 
-    Lable room_title("Chat Room", 28, colors.on_surface);
+    Lable room_title(example_tr("stardust_duckchat.room", "Chat Room"), 28, colors.on_surface);
     Lable room_meta("", 14, colors.on_surface_variant);
     g_room_meta_label = &room_meta;
 
@@ -779,7 +780,7 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     composer.set_padding(16);
     composer.set_style_rules(make_panel_rules(colors.surface, colors.outline_variant));
 
-    Lable composer_hint("Message", 14, colors.on_surface_variant);
+    Lable composer_hint(example_tr("stardust_duckchat.message", "Message"), 14, colors.on_surface_variant);
 
     FlexLayout composer_row(0, 92);
     composer_row.set_direction(FlexLayout::Row);
@@ -790,7 +791,7 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     TextBox message_input(0, 92, true, make_textbox_rules(colors));
     g_message_input = &message_input;
 
-    Button send_button("Send", 120, 92,
+    Button send_button(example_tr("stardust_duckchat.send", "Send"), 120, 92,
                        make_button_rules(colors,
                                          colors.primary,
                                          colors.on_primary,
@@ -822,7 +823,7 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
     update_connection_status();
 
     if (g_config_loaded) {
-        append_history_line("[System] Loaded saved configuration.");
+        append_history_line(example_tr("stardust_duckchat.loaded_config", "[System] Loaded saved configuration."));
         show_screen(&chat_screen);
         connect_chat();
     } else {
@@ -836,6 +837,7 @@ static int duckchat_main_impl(int argc, char** argv, char**) {
 #if defined(STARDUSTUI_WINDOWS) || defined(STARDUSTUI_LINUX)
 int main(int argc, char *argv[], char *envp[])
 {
+    example_i18n_init();
     return duckchat_main_impl(argc, argv, envp);
 }
 #else
